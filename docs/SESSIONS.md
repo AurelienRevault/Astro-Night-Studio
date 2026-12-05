@@ -3,6 +3,35 @@
 One entry per working session, newest first. Written by `/close-session`.
 Format: date · what was done (features and use cases) · tests · decisions · next.
 
+## 2026-12-05 — F15.2 End-to-end harness, New site window, frames folder, smooth curve
+
+- F15.2 partial: Playwright drives the built Electron app (`pnpm test:e2e`, `e2e/fixtures.ts`).
+  - UC15.2.1: each test gets a temp workspace (config with English settings, library, synthetic nights
+    written outside the library), app closed and folder removed after the test; nights added through
+    `window.astro`; the file dialog is stubbed in the main process.
+  - UC15.2.3: `reviewable(page, "UC…")` saves `e2e/screenshots/<UC>.png`.
+  - `ASTRO_CONFIG_DIR` now also holds Electron's profile (tests never write in the user's app data).
+  - CI: e2e step, screenshots artifact, trace and report on failure (UC14.3.2, not yet run on CI).
+  - UC15.2.2 fake engines left for F08.1.
+- "Add a night" fixes from the `ux-reviewer`: the dialog no longer grows wider than the window,
+  sessions shown by name ("lights"), path no longer broken mid-date (UC01.2.1).
+- UC05.2.2 done: "New site…" opens the *New site* window over the import; the settings use the same
+  window ("Add a site"). Strict coordinate parsing (`parseAngle`: pairs, words, minutes ≥ 60, wrong
+  axis refused), a pair pasted from a map fills both fields, "Understood: …" line, name already used
+  and unknown time zone refused, Escape closes only the window (UC05.1.1).
+- Spec: UC05.4.2 rewritten (country + address, even just the town), UC05.4.7 offline country lists
+  (GeoNames), UC05.4.8 precise address online (Nominatim, on request).
+- UC03.2.4 done: the night page shows the folders the user chose for the frames (recorded at creation,
+  kept in `frames.json`), apart from the night folder.
+- UC03.3.1: the quality curve is drawn smooth (Gaussian average then monotone cubic spline,
+  `core/curve.ts`); verdicts unchanged.
+- Tests: 70 Vitest (9 new), 2 Rust, 12 e2e, typecheck green; new tests failed before the code.
+  One e2e run had two tests fail ("Target page closed"), not reproduced in 5 runs (see debts).
+- Reviews: `reviewer` and `ux-reviewer` on the harness and on UC05.2.2, blocking items fixed;
+  not run on UC03.2.4 and UC03.3.1.
+- Decisions: site search offline first, online on request (`docs/product/decisions.md`).
+- Next: push and check the CI run with the e2e step, then the audit of `verify` features.
+
 ## 2026-12-05 — F15.1 Synthetic fixtures, UC01.1.4 macOS files
 
 - First CI run on `main` green, `imaging-windows` artifact published (UC14.3.2, without e2e).

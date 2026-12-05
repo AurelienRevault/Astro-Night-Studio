@@ -41,8 +41,11 @@ with the tests that cover them. A test may cover several use cases (list all IDs
 ## End-to-end tests
 
 - Launch: `_electron.launch({ args: ["packages/desktop"], env: { ASTRO_CONFIG_DIR: tmp, ASTRO_FAKE_ENGINES: "1" } })`.
-  The app must read its configuration folder from `ASTRO_CONFIG_DIR` when set (to add with F15.2).
-- Drop: call `window.astro.inspect(paths)` / the store action rather than simulating OS drag and drop;
+  The app reads its configuration folder (and puts Electron's profile) in `ASTRO_CONFIG_DIR` when set.
+  The fixtures of `e2e/fixtures.ts` do this: `workspace` (temp config with English settings, a
+  library folder, `writeNight`), `app`, `page`, and the helpers `addNight`, `stubChooseFiles`, `reviewable`.
+- Drop: call `window.astro.inspect(paths)` (helper `addNight`), or stub the file dialog
+  (`stubChooseFiles`) and click "Add a night", rather than simulating OS drag and drop;
   one test checks the overlay with a synthetic `dragenter`.
 - Selectors: `getByRole` and `getByText` with the **English** locale; add `data-testid` only when
   no accessible name exists.
@@ -73,7 +76,7 @@ pnpm test                         # unit + integration
 pnpm test -- packages/core        # one package
 pnpm test -- -t "UC07.2"          # use cases of a feature
 cd packages/imaging; cargo test --lib
-pnpm test:e2e                     # once F15.2 is done
+pnpm test:e2e                     # builds the app, then Playwright (e2e/*.e2e.ts)
 $env:ASTRO_DATASET="C:\Astro\Nuits"; pnpm test:acceptance   # once F15.3 is done
 pnpm spec:coverage [F07.2] [--check]
 ```

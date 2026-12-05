@@ -18,7 +18,7 @@ header → default site → centre of France, reported as approximate.
 ### UC05.1.1 Add a site from coordinates
 - **Given** settings with or without sites
 - **When** a site is added with decimal or degree-minute coordinates (`48°45'N 0°34'E`, W/O or negative for west)
-- **Then** it is saved with name, latitude, longitude, elevation and time zone; the first site becomes the default
+- **Then** it is saved with name, latitude, longitude, elevation and time zone; the first site becomes the default; a value the app could read wrong (two values in one field, a whole word, minutes ≥ 60, a letter of the other axis) is refused, what was understood is shown as the user types, and a pair pasted from a map app ("46.6, -1.55") fills both fields
 - **Tests**: unit (importer: settings, coordinate parsing)
 
 ### UC05.1.2 Change the default site
@@ -48,8 +48,8 @@ header → default site → centre of France, reported as approximate.
 
 ### UC05.2.2 Create a site without leaving the import
 - **Given** the import panel
-- **When** the user chooses *New site* and enters it (same ways as F05.4)
-- **Then** the site is saved and attached to the night being imported
+- **When** the user chooses *New site*, which opens the *New site* window over the import (the same window as *Add a site* in the settings), and enters it (name, coordinates in decimal or sexagesimal degrees, elevation, time zone; the search by country and address, UC05.4.2, and the computer's position, UC05.4.3, join when F05.4 brings them)
+- **Then** the site is saved and attached to the night being imported; a name already used by a site, or an unknown time zone, is refused (the site would be replaced, or the night could not be dated)
 - **Tests**: e2e
 
 ---
@@ -79,11 +79,28 @@ header → default site → centre of France, reported as approximate.
 - **Then** each site shows name, small map, number of nights, cumulated exposure; the default site has a star
 - **Tests**: e2e
 
-### UC05.4.2 Add a site by searching a town
-- **Given** the add form
-- **When** the user types a town or village name
-- **Then** matching places are proposed (offline gazetteer or a geocoding service — to decide), coordinates and elevation filled in, adjustable on a small map
-- **Tests**: unit (search on a fixture gazetteer) · e2e
+### UC05.4.2 Find a site from its country and address
+- **Given** the *New site* window (from the settings or from the import, UC05.2.2), with the country preselected (country of the default site, else of the system locale)
+- **When** the user chooses the country and types an address, complete or not: just the town ("Saint-Véran"), a postcode and town, or a street and town
+- **Then** up to 8 matching places of that country are proposed as the user types (name, region, postcode when known), towns first, accents and case ignored ("st veran" finds "Saint-Véran"); choosing one fills the name (editable), latitude, longitude, elevation and time zone, shown on the *Understood* line with the precision reached (town centre or address); the user can still adjust the coordinates by hand before saving
+- **Tests**: unit (search on a fixture country list: accents, prefixes, postcode, ranking) · e2e (fixture list, no network)
+
+### UC05.4.7 Towns of a country, offline
+- **Given** a country chosen for the first time
+- **When** its list of places is not on the computer yet
+- **Then** the app downloads it once (GeoNames populated places of that country, a few MB, with elevation and time zone) into its own data folder, says so with the size and progress, and from then on searches that country without network; without network the window says the list cannot be fetched and coordinates can still be typed
+- **Tests**: unit (download stubbed, list stored and reused, failure message code)
+
+### UC05.4.8 Precise address, online
+- **Given** an address more precise than a town (a street, a place name), or no match in the country's list
+- **When** the user asks *Search online*
+- **Then** the app queries OpenStreetMap (Nominatim), limited to the chosen country, and proposes its results the same way; nothing is sent before the user asks; elevation and time zone come from the nearest place of the country's list when Nominatim does not give them; if the network or the firewall blocks it (F13.3), the window says so and keeps the offline results
+- **Tests**: unit (Nominatim stubbed: request limited to the country, nothing sent without the user's action, failure message code)
+- **Depends on**: F13.3
+
+**Notes**: GeoNames data is CC BY 4.0 and OpenStreetMap data ODbL: their attribution is shown in the
+window. Nominatim's usage policy applies: an identifying User-Agent without personal data, at most one
+request per second, no request while typing (only on *Search online*).
 
 ### UC05.4.3 Add a site from the computer's position
 - **Given** Windows location is allowed

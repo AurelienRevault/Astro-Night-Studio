@@ -5,14 +5,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { SUPPORTED_LANGS, type Lang } from "@astro-night-studio/i18n";
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import type { IgnoredNight } from "@astro-night-studio/desktop/src/api";
 import { nightDate, number } from "../format";
 import { LANG_NAMES, lang, t } from "../i18n";
-import { addSite, saveSettings, state } from "../store";
+import { saveSettings, state } from "../store";
+import SiteDialog from "./SiteDialog.vue";
 
 const s = computed(() => state.settings);
 const ignored = ref<IgnoredNight[]>([]);
+/** The New site window (same as in the import). */
+const addingSite = ref(false);
 onMounted(async () => (ignored.value = await window.astro.ignoredNights()));
 async function unignore(h: IgnoredNight) {
   await window.astro.unignoreNight(h.dataDir);
@@ -28,18 +31,6 @@ async function chooseLibrary() {
 }
 async function makeDefault(id: string) {
   if (s.value) await saveSettings({ ...s.value, defaultSiteId: id });
-}
-
-const form = reactive({ name: "", lat: "", lon: "", elevation: "0", tz: Intl.DateTimeFormat().resolvedOptions().timeZone, makeDefault: true });
-const parse = (v: string) => Number(v.replace(",", "."));
-const valid = computed(() => form.name.trim() && Math.abs(parse(form.lat)) <= 90 && Math.abs(parse(form.lon)) <= 180 && form.lat !== "" && form.lon !== "");
-async function saveSite() {
-  if (!valid.value) return;
-  await addSite(
-    { name: form.name.trim(), latitudeDeg: parse(form.lat), longitudeDeg: parse(form.lon), elevationM: parse(form.elevation) || 0, timeZone: form.tz },
-    form.makeDefault,
-  );
-  Object.assign(form, { name: "", lat: "", lon: "", elevation: "0" });
 }
 </script>
 
@@ -72,16 +63,8 @@ async function saveSite() {
           <button v-else class="btn quiet small" @click="makeDefault(site.id)">{{ t().settings.makeDefault }}</button>
         </li>
       </ul>
-      <form class="site-form" @submit.prevent="saveSite">
-        <h3>{{ t().settings.addSite }}</h3>
-        <div class="field"><label for="sn">{{ t().settings.siteName }}</label><input id="sn" v-model="form.name" class="input" /></div>
-        <div class="field"><label for="sla">{{ t().settings.latitude }}</label><input id="sla" v-model="form.lat" class="input num" inputmode="decimal" /></div>
-        <div class="field"><label for="slo">{{ t().settings.longitude }}</label><input id="slo" v-model="form.lon" class="input num" inputmode="decimal" /></div>
-        <div class="field"><label for="se">{{ t().settings.elevation }}</label><input id="se" v-model="form.elevation" class="input num" inputmode="numeric" /></div>
-        <div class="field"><label for="stz">{{ t().settings.timeZone }}</label><input id="stz" v-model="form.tz" class="input" /></div>
-        <label class="check"><input v-model="form.makeDefault" type="checkbox" /> {{ t().settings.makeDefault }}</label>
-        <button class="btn" type="submit" :disabled="!valid">{{ t().settings.save }}</button>
-      </form>
+      <button class="btn add-site" @click="addingSite = true">{{ t().settings.addSite }}</button>
+      <SiteDialog v-if="addingSite" offer-default @saved="addingSite = false" @close="addingSite = false" />
     </div>
 
     <div v-if="ignored.length" class="block">
@@ -121,7 +104,5 @@ async function saveSite() {
 .path-small { font-size: var(--step--1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .default { color: var(--star); font-size: var(--step--1); }
 .small { font-size: var(--step--1); padding: 0.15em 0.5em; }
-.site-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1rem; width: 100%; margin-top: 0.8rem; padding: 1rem 1.2rem; background: var(--sky-1); border-radius: 10px; }
-.site-form h3 { grid-column: 1 / -1; font-size: var(--step-0); }
-.check { display: flex; gap: 0.5rem; align-items: center; color: var(--ink-2); }
+.add-site { margin-top: 0.4rem; }
 </style>

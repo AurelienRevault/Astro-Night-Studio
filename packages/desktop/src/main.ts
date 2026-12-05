@@ -9,6 +9,9 @@ import { CHANNELS, type AppInfo, type JobEvent } from "./api";
 import { LibraryService } from "./library-service";
 
 const here = dirname(fileURLToPath(import.meta.url));
+// With a configuration folder of its own (tests, portable setups), Electron's profile (caches,
+// local storage) goes there too, never in the user's own app data.
+if (process.env["ASTRO_CONFIG_DIR"]) app.setPath("userData", join(configDir(), "electron"));
 let win: BrowserWindow | null = null;
 
 const service = new LibraryService(

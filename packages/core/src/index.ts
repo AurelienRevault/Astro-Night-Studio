@@ -4,6 +4,7 @@
 export * from "./types";
 export * from "./sky";
 export * from "./site";
+export * from "./curve";
 export { cloudIntervals, diagnoseNight, scoreNight, SCORE_WEIGHTS, noiseIndex, verdictOf, type DiagnoseOptions, type FrameHeaderInfo } from "./diagnose";
 
 import type { Observer } from "./types";

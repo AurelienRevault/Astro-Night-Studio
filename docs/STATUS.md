@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-05 (F15.1 synthetic fixtures, UC01.1.4 macOS files ignored, first CI run green).
+Last update: 2026-12-05 (F15.2 end-to-end harness, New site window UC05.2.2, frames folder UC03.2.4, smooth quality curve UC03.3.1).
 Updated by `/close-session`. The Status column is read by `pnpm spec:coverage`.
 
 **Statuses**: `done` all use cases work and are tested · `partial` some use cases work ·
@@ -14,16 +14,17 @@ Each item fits in one short session; a larger feature is split by use case.
 
 | # | Item | Why now |
 | --- | --- | --- |
-| 1 | F15.2 End-to-end harness (UC15.2.1 smoke test on `testkit` nights, UC15.2.3 screenshots), and add the e2e step to the CI (UC14.3.2); then `ux-reviewer` on the "Add a night" screen (ignored files note, UC01.1.4) | Screens can then be tested; UC15.2.2 comes with F08.1. |
+| 1 | Push and check the first CI run with the e2e step (UC14.3.2) | The e2e step has never run on `windows-latest`. |
 | 2 | Audit the `verify` features and tag existing tests with UC IDs (also `importer/test/store.test.ts`: no UC IDs, temp folder and env variables not cleaned up) | Real coverage numbers before going on. |
-| 3 | F13.1 External tools (UC13.1.1 Siril found) | The Siril engine needs `siril-cli`. |
-| 4 | F08.1 Siril engine (UC08.1.1 → UC08.1.4) + UC15.2.2 fake engines | Foundation of stacking and processing. Recorded Siril logs go to `packages/testkit/fixtures/` (UC15.1.3). |
-| 5 | F08.2 Stack a night | First image produced by the app. |
-| 6 | F08.3 Disk space and purge | 250 GB per long night. |
-| 7 | F08.4 Quality report | Reads existing `bilan_pp_light_.seq` too (24/06, 20/07); the 24/06 file is already a `testkit` fixture. |
-| 8 | F09.1 Processing tree | Before any processing step. |
+| 3 | "Add a night" polish from the `ux-reviewer` (F01.2): singular/plural of the counts ("1 other files"), `.faint` contrast 4.3:1 on the dialog, a "Ready: …" verdict line, raw error messages, "(lights)" jargon | Small, screen already covered by e2e. |
+| 4 | F13.1 External tools (UC13.1.1 Siril found) | The Siril engine needs `siril-cli`. |
+| 5 | F08.1 Siril engine (UC08.1.1 → UC08.1.4) + UC15.2.2 fake engines | Foundation of stacking and processing. Recorded Siril logs go to `packages/testkit/fixtures/` (UC15.1.3). |
+| 6 | F08.2 Stack a night | First image produced by the app. |
+| 7 | F08.3 Disk space and purge | 250 GB per long night. |
+| 8 | F08.4 Quality report | Reads existing `bilan_pp_light_.seq` too (24/06, 20/07); the 24/06 file is already a `testkit` fixture. |
+| 9 | F09.1 Processing tree | Before any processing step. |
 
-Quick wins that can be slotted in any time: F01.7 (TIFF import; `testkit` scenario "tiff-only" ready), F03.4 (notes), F05.4 (sites screen).
+Quick wins that can be slotted in any time: F01.7 (TIFF import; `testkit` scenario "tiff-only" ready), F03.4 (notes), F05.4 (sites screen; UC05.4.2 + UC05.4.7 first, the online search UC05.4.8 after F13.3).
 
 ## Milestones
 
@@ -39,7 +40,7 @@ Quick wins that can be slotted in any time: F01.7 (TIFF import; `testkit` scenar
 | ID | Feature | Status | Depends | Notes |
 | --- | --- | --- | --- | --- |
 | F01.1 | Drop frames and read their headers | verify | — | UC01.1.4 done and tested (macOS `._`, `.DS_Store`, previews ignored and counted apart); UC01.1.1–UC01.1.3 to tag in the audit |
-| F01.2 | Import plan | partial | F01.1 | UC01.2.4 (several nights in one drop) and disk space display to check |
+| F01.2 | Import plan | partial | F01.1 | UC01.2.1 tested (sessions named, dialog never wider than the window); UC01.2.4 (several nights in one drop) and disk space display to check |
 | F01.3 | Create the night where the frames are | done | F01.2 | tested in importer/library.test.ts |
 | F01.4 | Copy the frames into the library | partial | F01.3 | UC01.4.3 resume of an interrupted copy to do |
 | F01.5 | Duplicates | verify | F01.3 | the library finds nights holding the frames; plan and UI to check |
@@ -50,17 +51,17 @@ Quick wins that can be slotted in any time: F01.7 (TIFF import; `testkit` scenar
 | F02.2 | List the nights on the telescope | later | F02.1 | |
 | F02.3 | Download nights in the background | later | F02.2 | |
 | F03.1 | Night list | partial | F01.3 | object filter done; score/instrument filter and empty state to do |
-| F03.2 | Night page | partial | F07.3 | UC03.2.3 re-analyze from the page to check |
-| F03.3 | Quality over the night | partial | F07.2 | UC03.3.4 detailed curves and UC03.3.5 range selection to do |
+| F03.2 | Night page | partial | F07.3 | UC03.2.4 done (folders the user chose, recorded at creation; older nights show the folder holding all their frames); UC03.2.1–UC03.2.3 to tag in the audit |
+| F03.3 | Quality over the night | partial | F07.2 | UC03.3.1 curve drawn smooth (Gaussian average + monotone spline, `core/curve.ts`); UC03.3.4 detailed curves and UC03.3.5 range selection to do |
 | F03.4 | Free notes | todo | F03.2 | |
 | F03.5 | Processing state on the card | todo | F09.1 | |
 | F04.1 | Built-in object catalog | done | — | |
 | F04.2 | Catalog screen | done | F04.1 | |
 | F04.3 | Object page | partial | F04.2 | UC04.3.2 waits for F06.1 |
 | F05.1 | Sites in the settings | done | — | |
-| F05.2 | Site at import | partial | F05.1 | UC05.2.2 create a site inside the import to do |
+| F05.2 | Site at import | partial | F05.1 | UC05.2.2 done: "New site…" opens the New site window (same as the settings); UC05.2.1 proposed site from the header position to check |
 | F05.3 | Change a night's site | verify | F05.1 | done in the CLI; night page to check |
-| F05.4 | Sites screen | todo | F05.1 | UC05.4.2 needs a gazetteer decision |
+| F05.4 | Sites screen | todo | F05.1 | UC05.4.2 search by country and address (also in the New site window of the import), UC05.4.7 offline country lists (GeoNames), UC05.4.8 precise address online (Nominatim, needs F13.3) |
 | F05.5 | Site page | todo | F05.4 | |
 | F06.1 | Merge proposal with expected gain | todo | F07.2 | |
 | F06.2 | Keep part of a night | todo | F06.1 | |
@@ -123,13 +124,13 @@ Quick wins that can be slotted in any time: F01.7 (TIFF import; `testkit` scenar
 | --- | --- | --- | --- | --- |
 | F14.1 | Languages | partial | — | UC14.1.3: some errors reach the UI as technical English messages (e.g. disk space) |
 | F14.2 | Instrument profiles | verify | — | UC14.2.2 generic profile to check |
-| F14.3 | Source control and CI | partial | — | UC14.3.1 done (GitHub, `main`); UC14.3.2 `.github/workflows/ci.yml` without the e2e step (comes with F15.2), first run green on 2026-12-05 with the `imaging-windows` artifact; spec coverage runs without `--check` until tests carry UC IDs |
+| F14.3 | Source control and CI | partial | — | UC14.3.1 done (GitHub, `main`); UC14.3.2 `.github/workflows/ci.yml` with the e2e step (added 2026-12-05, not yet run on CI; screenshots as `e2e-screenshots` artifact), first run without it green on 2026-12-05; spec coverage runs without `--check` until tests carry UC IDs |
 | F14.4 | Installer and updates | todo | F13.1 | |
 | F14.5 | Local HTTP / WebSocket API | later | — | |
 | F14.6 | Library index in SQLite | later | — | `library.json` for now |
 | F14.7 | Rust previews and thumbnails | todo | F07.1 | |
 | F15.1 | Synthetic fixtures | done | — | `packages/testkit`: `fitsFrame`, `writeNight` (dark night, moonrise, clouds, three sessions, TIFF only, macOS files), recorded fixtures |
-| F15.2 | End-to-end harness | todo | F15.1 | |
+| F15.2 | End-to-end harness | partial | F15.1 | UC15.2.1 and UC15.2.3 done (`e2e/fixtures.ts`, `pnpm test:e2e`, Electron profile in `ASTRO_CONFIG_DIR`); UC15.2.2 fake engines comes with F08.1 |
 | F15.3 | Acceptance suite on the real nights | todo | F15.2 | |
 | F15.4 | Traceability | done | — | `pnpm spec:coverage` |
 | F16.1 | Other instruments | later | — | |
@@ -148,3 +149,7 @@ Quick wins that can be slotted in any time: F01.7 (TIFF import; `testkit` scenar
 | 2026-11-29 | Score thresholds to recalibrate on all frames (05/08: 5.2 vs 2.5 by hand) | F07.3 |
 | 2026-12-05 | `pnpm build:imaging` regenerates `packages/imaging/index.js` and `index.d.ts` without their SPDX header: run `license:headers` after `napi build` | F14.3 |
 | 2026-12-05 | Existing tests do not carry UC IDs yet: coverage shows 0 until the audit (Next up #4) | F15.4 |
+| 2026-12-05 | One e2e run had two tests fail with "Target page closed" (app closed during `addNight`); not reproduced in 5 full runs since | F15.2 |
+| 2026-12-05 | "Add a night": the date and folder shown use the default site's time zone; another site in another zone may give another evening date at creation | F05.2 |
+| 2026-12-05 | New site window: time zone is free text (checked, not a list); elevation not validated (bad value saved as 0) | F05.1 |
+| 2026-12-05 | Quality chart: the hover dot sits on the median value, the drawn curve is averaged once more: both can differ slightly | F03.3 |

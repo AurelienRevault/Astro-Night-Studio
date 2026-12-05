@@ -37,10 +37,13 @@ interface FramesFile {
   id: string;
   createdAt: string;
   frames: string[];
+  /** Folders the user dropped or chose when adding the night (absent for nights added before). */
+  sources?: string[];
 }
 
 async function writeFramesFile(entry: LibraryEntry): Promise<void> {
   const data: FramesFile = { schema: FRAMES_SCHEMA, version: 1, id: entry.id, createdAt: entry.createdAt, frames: entry.frames ?? [] };
+  if (entry.sources?.length) data.sources = entry.sources;
   const path = await ownFileToWrite(entry.dataDir, FRAMES_FILE);
   await writeFile(`${path}.tmp`, JSON.stringify(data, null, 1) + "\n", "utf8");
   await rename(`${path}.tmp`, path);
@@ -79,6 +82,7 @@ export async function syncReferencedNights(lib: Library): Promise<LibraryEntry[]
       mode: "referenced",
       dataDir: dir,
       frames: saved.frames,
+      ...(saved.sources?.length ? { sources: saved.sources } : {}),
       createdAt: saved.createdAt,
       status: file && isCurrent(file) ? "ready" : "new",
       error: null,
@@ -130,6 +134,8 @@ export interface LibraryEntry {
   dataDir: string;
   /** Referenced nights: absolute paths of the frames. Organized nights: null (they are in dataDir). */
   frames: string[] | null;
+  /** Referenced nights: the folders the user dropped or chose (a file stands for its folder). */
+  sources?: string[];
   createdAt: string;
   status: NightStatus;
   error: string | null;
@@ -240,6 +246,7 @@ export async function syncLibraryFolder(lib: Library, settings: Settings): Promi
       mode: saved ? "referenced" : "organized",
       dataDir: dir,
       frames: saved?.frames ?? null,
+      ...(saved?.sources?.length ? { sources: saved.sources } : {}),
       createdAt: saved?.createdAt ?? new Date().toISOString(),
       status: file && isCurrent(file) ? "ready" : "new",
       error: null,
@@ -354,7 +361,10 @@ export async function staleNights(lib: Library): Promise<string[]> {
 /** What a set of dropped files contains, before the night is created. */
 export interface FramesInspection {
   frames: string[];
-  sessions: { folder: string; count: number }[];
+  /** Folders dropped or chosen, in order, without duplicates (a file stands for its folder). */
+  sources: string[];
+  /** Sessions found: folder name (e.g. "lights"), full folder, frames kept. */
+  sessions: { name: string; folder: string; count: number }[];
   instrumentId: string | null;
   instrumentName: string | null;
   objectName: string | null;
@@ -414,9 +424,15 @@ export async function inspectFrames(paths: string[], lib: Library, timeZone: str
           .filter((n) => n.card && n.card.objectId === identity.objectId && !overlaps.some((o) => o.id === n.id))
           .filter((n) => Date.parse(n.card!.firstFrameUtc) <= last && Date.parse(n.card!.lastFrameUtc) >= first)
           .map((n) => ({ id: n.id, date: n.card!.date }));
+  const sources: string[] = [];
+  for (const p of paths) {
+    const folder = (await isDirectory(p)) ? resolve(p) : dirname(resolve(p));
+    if (!sources.includes(folder)) sources.push(folder);
+  }
   return {
     frames,
-    sessions: inv.sessions.map((s) => ({ folder: s.dir, count: s.files.filter((f) => wanted.has(f)).length })).filter((s) => s.count > 0),
+    sources,
+    sessions: inv.sessions.map((s) => ({ name: s.name, folder: s.dir, count: s.files.filter((f) => wanted.has(f)).length })).filter((s) => s.count > 0),
     instrumentId: identity.instrument?.id ?? null,
     instrumentName: identity.instrument?.name ?? null,
     objectName: identity.objectName,
@@ -433,6 +449,21 @@ export async function inspectFrames(paths: string[], lib: Library, timeZone: str
 }
 
 /**
+ * Where a night's frames are (UC03.2.4): the folders the user chose; for nights added before
+ * they were recorded, the folder holding all their frames; for frames in the library, the night
+ * folder.
+ */
+export function framesFolders(entry: Pick<LibraryEntry, "mode" | "dataDir" | "frames" | "sources">): string[] {
+  if (entry.mode === "organized" || !entry.frames?.length) return [entry.dataDir];
+  if (entry.sources?.length) return [...entry.sources];
+  let common = dirname(entry.frames[0]!);
+  for (const f of entry.frames) {
+    while (!(dirname(f) + sep).toLowerCase().startsWith((common + sep).toLowerCase()) && dirname(common) !== common) common = dirname(common);
+  }
+  return [common];
+}
+
+/**
  * Creates a night whose frames stay where they are: its folder is created in the library
  * (<Object>/<date>) with the list of its frames; nothing is copied. The analysis is started
  * separately.
@@ -441,7 +472,7 @@ export async function addReferencedNight(
   lib: Library,
   frames: string[],
   siteId: string | null,
-  place: { libraryRoot: string; objectName: string | null; date: string },
+  place: { libraryRoot: string; objectName: string | null; date: string; sources?: string[] },
 ): Promise<LibraryEntry> {
   if (!frames.length) throw new Error("No frames to add.");
   const dataDir = await newNightFolder(place.libraryRoot, place.objectName, place.date);
@@ -451,6 +482,7 @@ export async function addReferencedNight(
     mode: "referenced",
     dataDir,
     frames: [...frames].sort(),
+    ...(place.sources?.length ? { sources: [...place.sources] } : {}),
     createdAt: new Date().toISOString(),
     status: "new",
     error: null,

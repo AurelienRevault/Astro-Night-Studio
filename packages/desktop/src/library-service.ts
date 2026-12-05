@@ -7,6 +7,7 @@ import { siteIdOf, type ObservingSite } from "@astro-night-studio/core";
 import {
   addReferencedNight,
   analyzeEntry,
+  framesFolders,
   configDir,
   getMeasurer,
   inspectFrames,
@@ -85,7 +86,8 @@ export class LibraryService {
   async get(id: string): Promise<NightDetail> {
     const entry = this.entry(id);
     const file = await readNightFile(entry.dataDir);
-    if (!file) return { entry, file: null, frames: [] };
+    const folders = framesFolders(entry);
+    if (!file) return { entry, file: null, frames: [], framesFolders: folders };
     const sessionOf = new Map(file.measures.frames.map((m) => [m.file, m.session]));
     const frames: ChartFrame[] = file.diagnostic.frames.map((f) => ({
       timeUtc: f.timeUtc,
@@ -98,7 +100,7 @@ export class LibraryService {
     }));
     const { measures, diagnostic, ...rest } = file;
     const { frames: _, ...diag } = diagnostic;
-    return { entry, file: { ...rest, diagnostic: diag, measureEngine: measures.engine }, frames };
+    return { entry, file: { ...rest, diagnostic: diag, measureEngine: measures.engine }, frames, framesFolders: folders };
   }
 
   inspect(paths: string[]): Promise<FramesInspection> {
@@ -112,7 +114,7 @@ export class LibraryService {
     // the folder is named after the evening of the night, at the night's site
     const site = this.settings.sites.find((s) => s.id === (req.siteId ?? this.settings.defaultSiteId));
     const date = nightDateOf(new Date(req.firstFrameUtc), site?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
-    const entry = await addReferencedNight(this.lib, req.frames, req.siteId, { libraryRoot: root, objectName: req.objectName, date });
+    const entry = await addReferencedNight(this.lib, req.frames, req.siteId, { libraryRoot: root, objectName: req.objectName, date, sources: req.sources });
     await saveLibrary(this.lib);
     this.emitChanged();
     this.enqueue(entry.id);

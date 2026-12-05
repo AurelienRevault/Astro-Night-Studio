@@ -42,6 +42,8 @@ export interface NightDetail {
     measureEngine: string;
   } | null;
   frames: ChartFrame[];
+  /** Where the original frames are: the folders the user chose (UC03.2.4). */
+  framesFolders: string[];
 }
 
 /** Progress of an analysis running in the main process. */
@@ -61,6 +63,8 @@ export interface CreateNightRequest {
   firstFrameUtc: string;
   /** Also copy the frames into the night's lights folders (the originals stay where they are). */
   copyFrames: boolean;
+  /** Folders the user dropped or chose, from the inspection: shown on the night page. */
+  sources?: string[];
 }
 
 export interface AstroApi {

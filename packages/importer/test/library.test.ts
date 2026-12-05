@@ -3,10 +3,10 @@
 
 import { cp, mkdir, mkdtemp, readdir, rename, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { fitsFrame, type SyntheticStar } from "@astro-night-studio/testkit";
-import { addReferencedNight, analyzeEntry, inspectFrames, loadLibrary, copyFramesIntoLibrary, deleteNightFiles, ignoreNight, unignoreNight, relocateAppFolderNights, saveLibrary, syncLibraryFolder, syncOrganizedNights, type Settings } from "../src/index";
+import { addReferencedNight, analyzeEntry, framesFolders, inspectFrames, loadLibrary, copyFramesIntoLibrary, deleteNightFiles, ignoreNight, unignoreNight, relocateAppFolderNights, saveLibrary, syncLibraryFolder, syncOrganizedNights, type Settings } from "../src/index";
 
 /** A small Vespera-like raw frame: 16-bit, GBRG, background, noise and 12 round stars. */
 const STARS: SyntheticStar[] = Array.from({ length: 12 }, (_, k) => ({ x: 20 + (k % 4) * 60, y: 20 + Math.floor(k / 4) * 50, flux: 38_000, fwhmPx: 4.7 }));
@@ -34,7 +34,7 @@ async function writeFrames(folder: string, start: string, count: number) {
 }
 
 describe("library", () => {
-  it("references dropped frames where they are, and analyzes them", async () => {
+  it("UC01.2.1 references dropped frames where they are (sessions named), and analyzes them", async () => {
     const drop = join(root, "Downloads", "vespera");
     await writeFrames(join(drop, "lights"), "2026-08-09T22:44:00Z", 8);
     await writeFrames(join(drop, "lights_2"), "2026-08-10T00:10:00Z", 6);
@@ -42,7 +42,7 @@ describe("library", () => {
     const lib = await loadLibrary();
     const seen = await inspectFrames([drop], lib, "Europe/Paris");
     expect(seen.frames).toHaveLength(14);
-    expect(seen.sessions).toHaveLength(2);
+    expect(seen.sessions.map((s) => s.name)).toEqual(["lights", "lights_2"]);
     expect(seen.objectName).toBe("M31");
     expect(seen.date).toBe("2026-08-09");
     expect(seen.totalExposureS).toBe(140);
@@ -210,5 +210,51 @@ describe("library", () => {
     await syncLibraryFolder(await loadLibrary(), settings);
     expect((await readdir(night)).sort()).toEqual(["astro-night-studio", "lights", "my-notes.txt"]);
     expect(await readdir(join(night, "astro-night-studio"))).toEqual(["diagnostic.json"]);
+  });
+});
+
+describe("F03.2 Night page: where the frames are", () => {
+  it("UC03.2.4 records the folders the user dropped or chose, a file standing for its folder", async () => {
+    const drop = join(root, "Downloads", "vespera");
+    await writeFrames(join(drop, "lights"), "2026-08-09T22:44:00Z", 3);
+    const other = join(root, "Other");
+    await writeFrames(other, "2026-08-09T23:30:00Z", 2);
+    const lib = await loadLibrary();
+
+    const seen = await inspectFrames([drop, join(other, "img-0000.fits")], lib, "Europe/Paris");
+    expect(seen.sources).toEqual([drop, other]);
+
+    const entry = await addReferencedNight(lib, seen.frames, null, { ...place, sources: seen.sources });
+    expect(entry.sources).toEqual([drop, other]);
+    expect(framesFolders(entry)).toEqual([drop, other]);
+  });
+
+  it("UC03.2.4 keeps the chosen folders when the index is rebuilt from the library folder", async () => {
+    const drop = join(root, "Downloads", "vespera");
+    await writeFrames(join(drop, "lights"), "2026-08-09T22:44:00Z", 2);
+    const lib = await loadLibrary();
+    const seen = await inspectFrames([drop], lib, "Europe/Paris");
+    await addReferencedNight(lib, seen.frames, null, { ...place, sources: seen.sources });
+    await saveLibrary(lib);
+
+    await rm(join(root, "config", "library.json"));
+    const rebuilt = await loadLibrary();
+    const [added] = await syncLibraryFolder(rebuilt, settings);
+    expect(framesFolders(added!)).toEqual([drop]);
+  });
+
+  it("UC03.2.4 nights added before: the folder holding all their frames; frames in the library: the night folder", async () => {
+    const drop = join(root, "Downloads", "vespera");
+    await writeFrames(join(drop, "lights"), "2026-08-09T22:44:00Z", 2);
+    await writeFrames(join(drop, "lights_2"), "2026-08-10T00:10:00Z", 2);
+    const lib = await loadLibrary();
+    const entry = await addReferencedNight(lib, (await inspectFrames([drop], lib, "Europe/Paris")).frames, null, place);
+    expect(entry.sources).toBeUndefined();
+    expect(framesFolders(entry)).toEqual([drop]);
+
+    const one = { ...entry, frames: entry.frames!.filter((f) => dirname(f) === join(drop, "lights")) };
+    expect(framesFolders(one)).toEqual([join(drop, "lights")]);
+
+    expect(framesFolders({ ...entry, mode: "organized", frames: null, sources: [drop] })).toEqual([entry.dataDir]);
   });
 });

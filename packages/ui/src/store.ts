@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { reactive } from "vue";
+import { siteIdOf } from "@astro-night-studio/core";
 import { isLang } from "@astro-night-studio/i18n";
 import type { AppInfo, FramesInspection, JobEvent, NightListItem, Settings } from "@astro-night-studio/desktop/src/api";
 import { lang } from "./i18n";
@@ -72,8 +73,10 @@ export async function saveSettings(s: Settings) {
   applySettings(await api().saveSettings(JSON.parse(JSON.stringify(s)) as Settings));
 }
 
-export async function addSite(site: Parameters<typeof window.astro.addSite>[0], makeDefault: boolean) {
+/** Saves a new site; returns its id. */
+export async function addSite(site: Parameters<typeof window.astro.addSite>[0], makeDefault: boolean): Promise<string> {
   applySettings(await api().addSite(site, makeDefault));
+  return siteIdOf(site.name);
 }
 
 /** Files and folders dropped or chosen: read their headers, then wait for confirmation. */
@@ -106,6 +109,7 @@ export async function confirmAdd() {
       objectName: p.inspection.objectName,
       firstFrameUtc: p.inspection.firstFrameUtc!,
       copyFrames: p.copyFrames,
+      sources: [...p.inspection.sources],
     });
   } catch (e) {
     p.state = "ready";

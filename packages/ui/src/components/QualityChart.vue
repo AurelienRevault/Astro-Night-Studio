@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <script setup lang="ts">
+import { monotoneCurvePath, smoothCurve, type TimedValue } from "@astro-night-studio/core";
 import { eventLabel, verdictLabel } from "@astro-night-studio/i18n";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import type { ChartFrame } from "@astro-night-studio/desktop/src/api";
@@ -41,24 +42,36 @@ const plotH = height - pad.top - pad.bottom;
 const x = (ms: number) => pad.left + ((ms - t0.value) / Math.max(1, t1.value - t0.value)) * plotW.value;
 const y = (v: number) => pad.top + (1 - v / 10) * plotH;
 
+/** Usual interval between frames (median), in milliseconds. */
+const cadence = computed(() => {
+  const d = times.value.slice(1).map((v, i) => v - times.value[i]!).sort((a, b) => a - b);
+  return d[Math.floor(d.length / 2)] ?? 10_000;
+});
 /** Breaks between sessions: more than 10 times the usual interval between frames. */
 const breaks = computed(() => {
-  const d = times.value.slice(1).map((v, i) => v - times.value[i]!).sort((a, b) => a - b);
-  const cadence = d[Math.floor(d.length / 2)] ?? 10_000;
   const out: { a: number; b: number }[] = [];
   for (let i = 1; i < times.value.length; i++) {
-    if (times.value[i]! - times.value[i - 1]! > Math.max(300_000, 10 * cadence)) out.push({ a: times.value[i - 1]!, b: times.value[i]! });
+    if (times.value[i]! - times.value[i - 1]! > Math.max(300_000, 10 * cadence.value)) out.push({ a: times.value[i - 1]!, b: times.value[i]! });
   }
   return out;
 });
 
+/**
+ * Half width of the extra average that turns the plateaus of the median into a slope: 3 minutes,
+ * and at least 3 frames on each side when frames are sparse.
+ */
+const curveHalfWindowMs = computed(() => Math.max(3 * 60_000, 3 * cadence.value));
+/** The quality curve: one smooth piece per session, never across a break (UC03.3.1). */
 const linePath = computed(() => {
-  let d = "";
+  const segments: TimedValue[][] = [];
   props.frames.forEach((f, i) => {
-    const gap = i > 0 && breaks.value.some((g) => g.b === times.value[i]);
-    d += `${i === 0 || gap ? "M" : "L"}${x(times.value[i]!).toFixed(1)},${y(f.smoothed).toFixed(1)}`;
+    const gap = i === 0 || breaks.value.some((g) => g.b === times.value[i]);
+    if (gap) segments.push([]);
+    segments[segments.length - 1]!.push({ t: times.value[i]!, v: f.smoothed });
   });
-  return d;
+  // about one point every 3 pixels: smooth to the eye, light for long nights
+  const curve = smoothCurve(segments, { halfWindowMs: curveHalfWindowMs.value, maxPoints: Math.round(plotW.value / 3) });
+  return curve.map((seg) => monotoneCurvePath(seg.map((p) => ({ x: x(p.t), y: y(p.v) })))).join("");
 });
 
 /** At most ~1 500 dots: every frame of a short night, a regular subset of a long one. */

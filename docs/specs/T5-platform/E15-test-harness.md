@@ -41,6 +41,12 @@ conventions: [testing/strategy.md](../../testing/strategy.md).
 - **Then** tests can click, drop files (through the API), read the screens, take screenshots, and the app is closed and the temp folders removed after each test
 - **Tests**: e2e (a smoke test: the night list shows the synthetic nights)
 
+**Notes**: `ASTRO_CONFIG_DIR` also moves Electron's own profile (caches, local storage) into
+`<config>/electron`, so a run never writes in the user's app data. Playwright's `trace` and
+`screenshot` options do not apply to Electron: the `app` fixture (`e2e/fixtures.ts`) keeps a trace
+and a screenshot of failed tests in `test-results/`. Synthetic nights are added through
+`window.astro` (inspect + create); the file dialog is stubbed in the main process.
+
 ### UC15.2.2 Fake engines
 - **Given** `ASTRO_FAKE_ENGINES=1`
 - **When** the app runs a Siril, GraXpert or StarNet step

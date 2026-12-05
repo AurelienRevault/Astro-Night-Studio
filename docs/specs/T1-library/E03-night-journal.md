@@ -59,6 +59,12 @@
 - **Then** cached measurements are reused unless re-measuring is asked; the page updates when done
 - **Tests**: unit (importer: analyze reuses measurements) · e2e
 
+### UC03.2.4 Where the frames are
+- **Given** a night
+- **When** the user opens it
+- **Then** the page shows the folder of the original frames, the one the user dropped or chose when adding the night (several if several were dropped; for a file dropped alone, its folder), with a button that shows the frames in the file explorer; the night's own folder in the library (the app's analysis) is shown apart, under its own label. Nights added before this was recorded show the folder that holds all their frames; nights whose frames are in the library show the library folder
+- **Tests**: unit (importer: folders recorded at creation and kept in the frame list; fallback for older nights) · e2e
+
 ---
 
 ## F03.3 Quality over the night
@@ -70,8 +76,8 @@
 ### UC03.3.1 Quality curve
 - **Given** an analyzed night
 - **When** the night page shows the chart
-- **Then** a smoothed 0–10 quality index per frame is drawn against local time, frame points discreet behind, coloured bands good / fair / poor with the verdict thresholds; a gap between sessions leaves a hole, never a line
-- **Tests**: e2e (screenshot of 2026-08-05 fixture) · unit (core: smoothing, gaps)
+- **Then** a smoothed 0–10 quality index per frame is drawn against local time, frame points discreet behind, coloured bands good / fair / poor with the verdict thresholds; a gap between sessions leaves a hole, never a line; the line is drawn smooth, not in steps: the smoothed index is averaged once more with Gaussian weights (sigma 1.5 min, or 1.5 frame intervals when frames are sparser) and drawn as a monotone cubic spline, which never goes beyond its points; only the drawing changes, verdicts and events stay those of the diagnostic
+- **Tests**: e2e (screenshot of 2026-08-05 fixture) · unit (core: smoothing, gaps, curve drawing)
 
 ### UC03.3.2 Event markers and reading sentence
 - **Given** events detected (moonrise/set, astronomical dusk/dawn, clouds, gaps)

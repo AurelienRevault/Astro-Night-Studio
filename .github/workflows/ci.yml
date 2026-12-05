@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 # UC14.3.2 CI on every push: typecheck, unit tests, Rust tests, spec coverage,
-# and the Rust module as the `imaging-windows` artifact.
-# End-to-end tests are added with F15.2 (end-to-end harness).
+# end-to-end tests (F15.2), and the Rust module as the `imaging-windows` artifact.
 name: CI
 
 on:
@@ -54,6 +53,29 @@ jobs:
       - name: Rust tests
         working-directory: packages/imaging
         run: cargo test --lib
+
+      # F15.2: the built Electron app on synthetic nights (Playwright drives Electron, no browser to install)
+      - name: End-to-end tests
+        run: pnpm test:e2e
+
+      # UC15.2.3 screens marked for review
+      - name: Upload the reviewable screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: e2e/screenshots/
+          if-no-files-found: ignore
+
+      - name: Upload the end-to-end report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
 
       - name: Spec coverage
         run: pnpm spec:coverage

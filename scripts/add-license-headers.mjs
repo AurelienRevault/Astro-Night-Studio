@@ -13,7 +13,7 @@ const DRY = process.argv.includes("--dry");
 const SPDX_ID = "AGPL-3.0-or-later";
 const COPYRIGHT = "2026 Aurélien Revault d'Allonnes and contributors";
 
-const ROOTS = ["packages", "scripts"];
+const ROOTS = ["packages", "scripts", "e2e"];
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "target", ".vite", "coverage"]);
 const LINE_COMMENT = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".mjs", ".cjs", ".rs"]);
 

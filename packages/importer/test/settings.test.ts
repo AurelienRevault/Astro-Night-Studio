@@ -5,7 +5,7 @@ import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseAngle } from "@astro-night-studio/core";
+import { parseAngle, parseCoordinates } from "@astro-night-studio/core";
 import { dataRootOf, loadSettings, resolveSite, saveNightSettings, saveSettings, siteFromHeader, upsertSite } from "../src/index";
 
 describe("angles", () => {
@@ -18,6 +18,47 @@ describe("angles", () => {
     expect(parseAngle("4°20'O")).toBeCloseTo(-4.3333, 3);
     expect(parseAngle("2.4E")).toBe(2.4);
     expect(parseAngle("n'importe quoi")).toBeNull();
+  });
+
+  it("UC05.1.1 reads a hemisphere letter before or after, and W/O or a minus sign for west", () => {
+    expect(parseAngle("S 33.9")).toBe(-33.9);
+    expect(parseAngle("W 1.55")).toBe(-1.55);
+    expect(parseAngle("1°33'W")).toBeCloseTo(-1.55, 3);
+    expect(parseAngle("46°36′00″N")).toBeCloseTo(46.6, 3);
+    expect(parseAngle("46,6", "lat")).toBe(46.6);
+  });
+
+  it("UC05.1.1 refuses what it would otherwise read wrong", () => {
+    // a pasted pair in one field: not 46.6° plus -1.55 minutes
+    expect(parseAngle("46.6, -1.55")).toBeNull();
+    // a whole word, a letter on both sides, a sign and a letter
+    expect(parseAngle("1.55 Ouest")).toBeNull();
+    expect(parseAngle("N 46.6 N")).toBeNull();
+    expect(parseAngle("-1.55 W")).toBeNull();
+    // minutes or seconds out of range, or signed
+    expect(parseAngle("46 60 00")).toBeNull();
+    expect(parseAngle("46 30 75")).toBeNull();
+    expect(parseAngle("46 -30")).toBeNull();
+    // only the last part may have decimals
+    expect(parseAngle("46.5 30")).toBeNull();
+    // the letter must belong to the axis
+    expect(parseAngle("1.55W", "lat")).toBeNull();
+    expect(parseAngle("46.6N", "lon")).toBeNull();
+    expect(parseAngle("1°33'O", "lon")).toBeCloseTo(-1.55, 3);
+  });
+
+  it("UC05.1.1 UC05.2.2 splits a pair of coordinates pasted from a map", () => {
+    expect(parseCoordinates("46.6, -1.55")).toEqual({ latitudeDeg: 46.6, longitudeDeg: -1.55 });
+    expect(parseCoordinates("46.6; -1.55")).toEqual({ latitudeDeg: 46.6, longitudeDeg: -1.55 });
+    const dms = parseCoordinates("48°45'N 0°34'E")!;
+    expect(dms.latitudeDeg).toBeCloseTo(48.75, 3);
+    expect(dms.longitudeDeg).toBeCloseTo(0.5667, 3);
+    const dms2 = parseCoordinates("46°36'00\"N, 1°33'00\"W")!;
+    expect(dms2.longitudeDeg).toBeCloseTo(-1.55, 3);
+    // one value, or out of range: not a pair
+    expect(parseCoordinates("46.6")).toBeNull();
+    expect(parseCoordinates("96.6, -1.55")).toBeNull();
+    expect(parseCoordinates("46,6 -1,55")).toBeNull();
   });
 });
 

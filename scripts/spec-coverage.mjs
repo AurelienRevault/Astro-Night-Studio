@@ -97,7 +97,7 @@ try {
 // --- tests -------------------------------------------------------------------------------
 const isTest = (p) =>
   /\.(test|spec)\.[cm]?[jt]sx?$/.test(p) ||
-  (p.includes(`${sep}e2e${sep}`) && /\.[cm]?[jt]s$/.test(p)) ||
+  /\.e2e\.[cm]?[jt]s$/.test(p) ||
   (p.endsWith(".rs") && p.includes(`${sep}imaging${sep}`));
 const testFiles = [
   ...walk(join(root, "packages"), isTest),

@@ -59,13 +59,17 @@ const criteria = computed(() => {
 });
 
 const folder = computed(() => entry.value?.dataDir ?? null);
-const firstFrame = computed(() => entry.value?.frames?.[0] ?? null);
+/** UC03.2.4 Where the original frames are: the folders the user chose when adding the night. */
+const framesFolders = computed(() => detail.value?.framesFolders ?? (folder.value ? [folder.value] : []));
 
 function showFolder() {
   if (folder.value) void window.astro.showInFolder(folder.value);
 }
-function showFrames() {
-  if (firstFrame.value) void window.astro.showInFolder(firstFrame.value);
+/** Shows a frame of that folder selected in the file explorer (the folder itself if none is known). */
+function showFrames(dir: string) {
+  const prefix = (dir + (dir.includes("\\") ? "\\" : "/")).toLowerCase();
+  const inside = entry.value?.frames?.find((f) => f.toLowerCase().startsWith(prefix));
+  void window.astro.showInFolder(inside ?? dir);
 }
 async function copyFrames() {
   if (window.confirm(t().night.copyConfirm)) await window.astro.copyFrames(props.id);
@@ -162,15 +166,19 @@ async function remove() {
               <dd>{{ file.instrument?.name }}</dd>
               <dt>{{ t().night.site }}</dt>
               <dd>{{ file.site.name ?? `${number(file.site.latitudeDeg, lang, 2)}°, ${number(file.site.longitudeDeg, lang, 2)}°` }}</dd>
+              <dt>{{ framesFolders.length > 1 ? t().night.framesFolders : t().night.framesFolder }}</dt>
+              <dd>
+                <span v-for="f in framesFolders" :key="f" class="frames-folder">
+                  <span class="path">{{ f }}</span>
+                  <button class="btn quiet small" @click="showFrames(f)">{{ t().night.showFiles }}</button>
+                </span>
+                <span class="faint">{{ entry.mode === "referenced" ? t().nights.referenced : t().nights.organized }}</span>
+              </dd>
               <dt>{{ t().night.folder }}</dt>
               <dd>
                 <span class="path">{{ folder }}</span>
+                <span class="faint">{{ t().night.folderHint }}</span>
                 <button class="btn quiet small" @click="showFolder">{{ t().night.showFolder }}</button>
-              </dd>
-              <dt>{{ t().night.files }}</dt>
-              <dd>
-                <span>{{ entry.mode === "referenced" ? t().nights.referenced : t().nights.organized }}</span>
-                <button v-if="firstFrame" class="btn quiet small" @click="showFrames">{{ t().night.showFiles }}</button>
               </dd>
             </dl>
             <p class="faint engine">{{ t().night.engine(file.measureEngine === "rust") }}</p>
@@ -217,7 +225,8 @@ async function remove() {
 .facts dt { color: var(--ink-2); }
 .facts dd { margin: 0; display: grid; gap: 0.15rem; justify-items: start; }
 .small { padding: 0.15em 0.5em; margin-left: -0.5em; font-size: var(--step--1); }
-.path { word-break: break-all; }
+.path { overflow-wrap: anywhere; }
+.frames-folder { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; }
 .engine { font-size: var(--step--1); margin-top: 0.9rem; }
 .actions { display: flex; gap: 0.6rem; margin-top: 0.4rem; }
 .danger:hover { color: var(--poor); }
