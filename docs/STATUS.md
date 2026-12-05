@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-05 (initial status, from the README of batch 2 and a read of the code).
+Last update: 2026-12-05 (F14.3: repository on GitHub, CI workflow).
 Updated by `/close-session`. The Status column is read by `pnpm spec:coverage`.
 
 **Statuses**: `done` all use cases work and are tested · `partial` some use cases work ·
@@ -14,9 +14,9 @@ Each item fits in one short session; a larger feature is split by use case.
 
 | # | Item | Why now |
 | --- | --- | --- |
-| 1 | F14.3 Git repository and CI (UC14.3.1, then UC14.3.2) | Safe short sessions need commits and a CI that runs the tests. |
+| 1 | Check the first CI run on GitHub (green, `imaging-windows` artifact) | UC14.3.2 is only proven by the CI itself. |
 | 2 | F15.1 Synthetic fixtures (UC15.1.1, UC15.1.2) | Every next test needs small frames and nights. |
-| 3 | F15.2 End-to-end harness (UC15.2.1 smoke test) | Screens can then be tested; UC15.2.2 comes with F08.1. |
+| 3 | F15.2 End-to-end harness (UC15.2.1 smoke test), and add the e2e step to the CI (UC14.3.2) | Screens can then be tested; UC15.2.2 comes with F08.1. |
 | 4 | Audit the `verify` features and tag existing tests with UC IDs | Real coverage numbers before going on. |
 | 5 | F13.1 External tools (UC13.1.1 Siril found) | The Siril engine needs `siril-cli`. |
 | 6 | F08.1 Siril engine (UC08.1.1 → UC08.1.4) + UC15.2.2 fake engines | Foundation of stacking and processing. |
@@ -125,7 +125,7 @@ Quick wins that can be slotted in any time: F01.7 (TIFF import), F03.4 (notes), 
 | --- | --- | --- | --- | --- |
 | F14.1 | Languages | partial | — | UC14.1.3: some errors reach the UI as technical English messages (e.g. disk space) |
 | F14.2 | Instrument profiles | verify | — | UC14.2.2 generic profile to check |
-| F14.3 | Source control and CI | todo | — | code not under git yet; README mentions a CI artifact |
+| F14.3 | Source control and CI | partial | — | UC14.3.1 done (GitHub, `main`); UC14.3.2 `.github/workflows/ci.yml` without the e2e step (comes with F15.2); spec coverage runs without `--check` until tests carry UC IDs |
 | F14.4 | Installer and updates | todo | F13.1 | |
 | F14.5 | Local HTTP / WebSocket API | later | — | |
 | F14.6 | Library index in SQLite | later | — | `library.json` for now |
@@ -148,4 +148,5 @@ Quick wins that can be slotted in any time: F01.7 (TIFF import), F03.4 (notes), 
 | Date | Item | Feature |
 | --- | --- | --- |
 | 2026-11-29 | Score thresholds to recalibrate on all frames (05/08: 5.2 vs 2.5 by hand) | F07.3 |
+| 2026-12-05 | `pnpm build:imaging` regenerates `packages/imaging/index.js` and `index.d.ts` without their SPDX header: run `license:headers` after `napi build` | F14.3 |
 | 2026-12-05 | Existing tests do not carry UC IDs yet: coverage shows 0 until the audit (Next up #4) | F15.4 |

@@ -144,7 +144,7 @@ The Rust module measures frames about 20 times faster than the TypeScript fallba
 
 ### Option A: download it from GitHub
 
-*Actions* tab of the repository, latest "CI" run, `imaging-windows` artifact. Copy `imaging.win32-x64-msvc.node` into `packages\imaging`.
+*Actions* tab of the repository, latest successful "CI" run on `main`, `imaging-windows` artifact. Copy `imaging.win32-x64-msvc.node` into `packages\imaging`.
 
 ### Option B: build it (lightweight install, without the Visual Studio editor)
 

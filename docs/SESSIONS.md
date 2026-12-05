@@ -3,6 +3,16 @@
 One entry per working session, newest first. Written by `/close-session`.
 Format: date · what was done (features and use cases) · tests · decisions · next.
 
+## 2026-12-05 — F14.3 Source control and CI
+
+- UC14.3.1 done: the code is on GitHub (`main`), `.gitignore` as specified.
+- UC14.3.2 partial: `.github/workflows/ci.yml` on `windows-latest`, every push and pull request:
+  typecheck, Rust module build, unit tests, Rust tests, spec coverage, `imaging-windows` artifact.
+  Read-only token; runs on `main` are never cancelled. End-to-end step comes with F15.2.
+- Tests: all CI commands run locally, green (39 Vitest, 2 Rust). The CI itself not run yet.
+- Debt: `pnpm build:imaging` drops the SPDX headers of `packages/imaging/index.js` and `index.d.ts`.
+- Next: check the first CI run, then F15.1 synthetic fixtures.
+
 ## 2026-12-05 — Specifications and development process
 
 - Created `docs/`: vision, decisions, architecture, Siril protocol, M31 test dataset, specifications

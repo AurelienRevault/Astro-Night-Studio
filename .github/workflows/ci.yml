@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: 2026 Aurélien Revault d'Allonnes and contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# UC14.3.2 CI on every push: typecheck, unit tests, Rust tests, spec coverage,
+# and the Rust module as the `imaging-windows` artifact.
+# End-to-end tests are added with F15.2 (end-to-end harness).
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Runs on main are never cancelled: the README points to the latest main run for the artifact.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/imaging
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build the Rust module
+        run: pnpm build:imaging
+
+      - name: Unit and integration tests
+        run: pnpm test
+
+      - name: Rust tests
+        working-directory: packages/imaging
+        run: cargo test --lib
+
+      - name: Spec coverage
+        run: pnpm spec:coverage
+
+      - name: Upload the Rust module
+        uses: actions/upload-artifact@v4
+        with:
+          name: imaging-windows
+          path: packages/imaging/imaging.win32-x64-msvc.node
+          if-no-files-found: error
