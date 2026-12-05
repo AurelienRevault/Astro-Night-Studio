@@ -3,6 +3,23 @@
 One entry per working session, newest first. Written by `/close-session`.
 Format: date · what was done (features and use cases) · tests · decisions · next.
 
+## 2026-12-05 — F15.1 Synthetic fixtures, UC01.1.4 macOS files
+
+- First CI run on `main` green, `imaging-windows` artifact published (UC14.3.2, without e2e).
+- F15.1 done: new package `packages/testkit`.
+  - UC15.1.1: `fitsFrame` / `writeFrame` write 16-bit Vespera-like frames, seeded noise and Gaussian stars.
+  - UC15.1.2: `writeNight` scenarios (dark night, moonrise, clouds 23:40–00:35 UTC, three sessions, TIFF only, macOS files).
+  - UC15.1.3: real fixtures, the `.seq` of 24/06 and a FITS header of 09/08 with the serial zeroed.
+  - The duplicated `fakeFrame` helpers of the importer tests now use `testkit`; the importer exports `measureFramesFallback`.
+- UC01.1.4 done: one rule `isFrameFile` for the night inventory, dropped files and the import plan.
+  macOS `._` files, `.DS_Store` and previews are left aside and counted apart (`ignoredFiles`),
+  shown as a note on "Add a night" (en/fr/es). Before, one `._` file made the analysis fail.
+- Tests: 22 new (18 testkit, 4 UC01.1.4), 61 Vitest green, typecheck green; each failed before the code.
+  The measured sky, noise, star count, FWHM and positions match the synthetic values, native and fallback.
+- Reviewer: no blocking item; the "should" items were fixed. Not done: `ux-reviewer` on the new note (no e2e screenshot yet).
+- Decisions: see `docs/product/decisions.md` (synthetic frame conventions, fixture redaction).
+- Next: F15.2 end-to-end harness.
+
 ## 2026-12-05 — F14.3 Source control and CI
 
 - UC14.3.1 done: the code is on GitHub (`main`), `.gitignore` as specified.

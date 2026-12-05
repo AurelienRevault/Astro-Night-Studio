@@ -14,6 +14,7 @@ One pnpm repository. TypeScript everywhere except `packages/imaging` (Rust, call
 | `importer` | Night inventory, headers, import plan, library (index, folders, copy), settings, sites, analysis file, thumbnails, developer CLI (`pnpm astro`). | `core`, `catalog`, `i18n`, `imaging`, `instruments` | exists |
 | `engine-siril` | Siril script generation, `siril-cli` runs, progress parsing, error codes for the interface. | `core`, `instruments` | empty (README only) |
 | `engine-tools` | GraXpert and StarNet command lines. | — | to create |
+| `testkit` | Tests only: synthetic FITS frames and nights (scenarios: dark night, moonrise, clouds, sessions, TIFF only, macOS files), recorded external outputs in `fixtures/`. Never imported by app code. | `core` (dev: `importer`, `imaging`, `instruments`; `importer` has `testkit` as a dev dependency, a test-only cycle) | exists |
 | `desktop` | Electron main process: library service, jobs, IPC handlers, file system. | all of the above | exists |
 | `ui` | Vue 3 + Vite interface; talks only to `window.astro` (typed in `desktop/src/api.ts`). | `i18n`, `catalog` | exists |
 

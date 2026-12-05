@@ -11,6 +11,16 @@ import { parseFitsDate, readFitsHeader } from "./fitsHeader";
 
 const SESSION_DIR = /^lights(?:_(\d+))?$/i;
 const FITS_FILE = /\.(fits?|fts)$/i;
+
+/**
+ * True for a raw frame file name. macOS leaves a 4 KB "._<name>" file next to every file copied
+ * on a non-Apple disk, with the same .fits extension: it is not a frame (UC01.1.4).
+ */
+export function isFrameFile(name: string): boolean {
+  const base = basename(name);
+  return FITS_FILE.test(base) && !base.startsWith("._");
+}
+
 /** Stacked image produced by the instrument (Vespera export), used when there are no FITS frames. */
 const VENDOR_STACK = /^00_.*vespera.*\.tiff?$/i;
 const STEP_FILE = /^(\d\d)[a-z]?_.+\.(fit|fits|tiff?|png|jpe?g)$/i;
@@ -62,7 +72,7 @@ export async function inventoryNight(dir: string): Promise<NightInventory> {
   for (const e of entries) {
     if (!SESSION_DIR.test(e.name) || !(await isDirectoryEntry(dir, e))) continue;
     const sdir = join(dir, e.name);
-    const files = (await readdir(sdir)).filter((f) => FITS_FILE.test(f)).sort().map((f) => join(sdir, f));
+    const files = (await readdir(sdir)).filter(isFrameFile).sort().map((f) => join(sdir, f));
     sessions.push({ name: e.name, dir: sdir, files });
   }
   sessions.sort((a, b) => sessionOrder(a.name) - sessionOrder(b.name));
@@ -172,7 +182,16 @@ export async function isDirectory(p: string): Promise<boolean> {
 
 /** FITS frames among the given paths; folders are searched recursively. Sorted, no duplicates. */
 export async function collectFrames(paths: string[]): Promise<string[]> {
+  return (await collectDropped(paths)).frames;
+}
+
+/**
+ * FITS frames among the given paths, and the number of other files met (macOS "._" files,
+ * .DS_Store, previews…), which are left aside.
+ */
+export async function collectDropped(paths: string[]): Promise<{ frames: string[]; ignoredFiles: number }> {
   const found = new Set<string>();
+  const ignored = new Set<string>();
   async function visit(p: string, depth: number) {
     let st;
     try {
@@ -181,14 +200,15 @@ export async function collectFrames(paths: string[]): Promise<string[]> {
       return;
     }
     if (st.isFile()) {
-      if (FITS_FILE.test(p)) found.add(p);
+      if (isFrameFile(p)) found.add(p);
+      else ignored.add(p);
       return;
     }
     if (!st.isDirectory() || depth > 6) return;
     for (const e of await readdir(p)) await visit(join(p, e), depth + 1);
   }
   for (const p of paths) await visit(p, 0);
-  return [...found].sort();
+  return { frames: [...found].sort(), ignoredFiles: ignored.size };
 }
 
 /**

@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-05 (F14.3: repository on GitHub, CI workflow).
+Last update: 2026-12-05 (F15.1 synthetic fixtures, UC01.1.4 macOS files ignored, first CI run green).
 Updated by `/close-session`. The Status column is read by `pnpm spec:coverage`.
 
 **Statuses**: `done` all use cases work and are tested · `partial` some use cases work ·
@@ -14,18 +14,16 @@ Each item fits in one short session; a larger feature is split by use case.
 
 | # | Item | Why now |
 | --- | --- | --- |
-| 1 | Check the first CI run on GitHub (green, `imaging-windows` artifact) | UC14.3.2 is only proven by the CI itself. |
-| 2 | F15.1 Synthetic fixtures (UC15.1.1, UC15.1.2) | Every next test needs small frames and nights. |
-| 3 | F15.2 End-to-end harness (UC15.2.1 smoke test), and add the e2e step to the CI (UC14.3.2) | Screens can then be tested; UC15.2.2 comes with F08.1. |
-| 4 | Audit the `verify` features and tag existing tests with UC IDs | Real coverage numbers before going on. |
-| 5 | F13.1 External tools (UC13.1.1 Siril found) | The Siril engine needs `siril-cli`. |
-| 6 | F08.1 Siril engine (UC08.1.1 → UC08.1.4) + UC15.2.2 fake engines | Foundation of stacking and processing. |
-| 7 | F08.2 Stack a night | First image produced by the app. |
-| 8 | F08.3 Disk space and purge | 250 GB per long night. |
-| 9 | F08.4 Quality report | Reads existing `bilan_pp_light_.seq` too (24/06, 20/07). |
-| 10 | F09.1 Processing tree | Before any processing step. |
+| 1 | F15.2 End-to-end harness (UC15.2.1 smoke test on `testkit` nights, UC15.2.3 screenshots), and add the e2e step to the CI (UC14.3.2); then `ux-reviewer` on the "Add a night" screen (ignored files note, UC01.1.4) | Screens can then be tested; UC15.2.2 comes with F08.1. |
+| 2 | Audit the `verify` features and tag existing tests with UC IDs (also `importer/test/store.test.ts`: no UC IDs, temp folder and env variables not cleaned up) | Real coverage numbers before going on. |
+| 3 | F13.1 External tools (UC13.1.1 Siril found) | The Siril engine needs `siril-cli`. |
+| 4 | F08.1 Siril engine (UC08.1.1 → UC08.1.4) + UC15.2.2 fake engines | Foundation of stacking and processing. Recorded Siril logs go to `packages/testkit/fixtures/` (UC15.1.3). |
+| 5 | F08.2 Stack a night | First image produced by the app. |
+| 6 | F08.3 Disk space and purge | 250 GB per long night. |
+| 7 | F08.4 Quality report | Reads existing `bilan_pp_light_.seq` too (24/06, 20/07); the 24/06 file is already a `testkit` fixture. |
+| 8 | F09.1 Processing tree | Before any processing step. |
 
-Quick wins that can be slotted in any time: F01.7 (TIFF import), F03.4 (notes), F05.4 (sites screen), UC01.1.4 (macOS files).
+Quick wins that can be slotted in any time: F01.7 (TIFF import; `testkit` scenario "tiff-only" ready), F03.4 (notes), F05.4 (sites screen).
 
 ## Milestones
 
@@ -40,7 +38,7 @@ Quick wins that can be slotted in any time: F01.7 (TIFF import), F03.4 (notes), 
 
 | ID | Feature | Status | Depends | Notes |
 | --- | --- | --- | --- | --- |
-| F01.1 | Drop frames and read their headers | partial | — | UC01.1.4 (macOS `._` files) to check |
+| F01.1 | Drop frames and read their headers | verify | — | UC01.1.4 done and tested (macOS `._`, `.DS_Store`, previews ignored and counted apart); UC01.1.1–UC01.1.3 to tag in the audit |
 | F01.2 | Import plan | partial | F01.1 | UC01.2.4 (several nights in one drop) and disk space display to check |
 | F01.3 | Create the night where the frames are | done | F01.2 | tested in importer/library.test.ts |
 | F01.4 | Copy the frames into the library | partial | F01.3 | UC01.4.3 resume of an interrupted copy to do |
@@ -78,7 +76,7 @@ Quick wins that can be slotted in any time: F01.7 (TIFF import), F03.4 (notes), 
 | F07.4 | Analysis file | done | F07.2 | |
 | F07.5 | Validate the score against the stack | todo | F08.2, F08.4 | |
 | F08.1 | Siril engine | todo | F13.1 | |
-| F08.2 | Stack a night | todo | F08.1 | noise-weighting option of Siril 1.4 to check |
+| F08.2 | Stack a night | todo | F08.1 | noise-weighting option of Siril 1.4 to check; give Siril only the frames of the inventory, never a `*.fits` pattern (macOS `._` files) |
 | F08.3 | Disk space and purge | todo | F08.2 | |
 | F08.4 | Quality report | todo | F08.2 | |
 | F08.5 | Coverage map | todo | F08.4 | `core/registration.ts` already aligns frames from star positions |
@@ -125,12 +123,12 @@ Quick wins that can be slotted in any time: F01.7 (TIFF import), F03.4 (notes), 
 | --- | --- | --- | --- | --- |
 | F14.1 | Languages | partial | — | UC14.1.3: some errors reach the UI as technical English messages (e.g. disk space) |
 | F14.2 | Instrument profiles | verify | — | UC14.2.2 generic profile to check |
-| F14.3 | Source control and CI | partial | — | UC14.3.1 done (GitHub, `main`); UC14.3.2 `.github/workflows/ci.yml` without the e2e step (comes with F15.2); spec coverage runs without `--check` until tests carry UC IDs |
+| F14.3 | Source control and CI | partial | — | UC14.3.1 done (GitHub, `main`); UC14.3.2 `.github/workflows/ci.yml` without the e2e step (comes with F15.2), first run green on 2026-12-05 with the `imaging-windows` artifact; spec coverage runs without `--check` until tests carry UC IDs |
 | F14.4 | Installer and updates | todo | F13.1 | |
 | F14.5 | Local HTTP / WebSocket API | later | — | |
 | F14.6 | Library index in SQLite | later | — | `library.json` for now |
 | F14.7 | Rust previews and thumbnails | todo | F07.1 | |
-| F15.1 | Synthetic fixtures | todo | — | |
+| F15.1 | Synthetic fixtures | done | — | `packages/testkit`: `fitsFrame`, `writeNight` (dark night, moonrise, clouds, three sessions, TIFF only, macOS files), recorded fixtures |
 | F15.2 | End-to-end harness | todo | F15.1 | |
 | F15.3 | Acceptance suite on the real nights | todo | F15.2 | |
 | F15.4 | Traceability | done | — | `pnpm spec:coverage` |

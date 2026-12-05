@@ -5,38 +5,12 @@ import { mkdtemp, mkdir, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { fitsFrame } from "@astro-night-studio/testkit";
 import { analyzeNight, readNightFile } from "../src/index";
 
-/** Synthetic Vespera 2 FITS frame (small image, background + noise + a few stars). */
+/** Synthetic Vespera 2 frame (small image, background and noise). */
 function fakeFrame(dateObs: string, seed: number): Buffer {
-  const w = 200;
-  const h = 160;
-  const cards = [
-    "SIMPLE  =                    T",
-    "BITPIX  =                   16",
-    "NAXIS   =                    2",
-    `NAXIS1  = ${String(w).padStart(20)}`,
-    `NAXIS2  = ${String(h).padStart(20)}`,
-    "BZERO   =                32768",
-    "BSCALE  =                    1",
-    `DATE-OBS= '${dateObs}'`,
-    "EXPOSURE=                  10.",
-    "TEMP    =                  18.",
-    "INSTRUME= 'vespera2-test'",
-    "BAYERPAT= 'GBRG    '",
-    "OBJECT  = 'M31     '",
-    "END",
-  ];
-  const header = Buffer.from(cards.map((c) => c.padEnd(80)).join("").padEnd(2880));
-  const data = Buffer.alloc(Math.ceil((w * h * 2) / 2880) * 2880);
-  let x = seed;
-  const rnd = () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648);
-  for (let i = 0; i < w * h; i++) {
-    let v = 224 + (rnd() + rnd() + rnd() - 1.5) * 12;
-    if (i % 997 === 0) v += 3000;
-    data.writeInt16BE(Math.round(v) - 32768, 2 * i);
-  }
-  return Buffer.concat([header, data]);
+  return fitsFrame({ width: 200, height: 160, noiseAdu: 6, timeUtc: new Date(`${dateObs}Z`), seed });
 }
 
 describe("night analysis file", () => {

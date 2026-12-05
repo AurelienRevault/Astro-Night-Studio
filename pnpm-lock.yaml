@@ -106,8 +106,28 @@ importers:
       sharp:
         specifier: ^0.34.5
         version: 0.34.5
+    devDependencies:
+      '@astro-night-studio/testkit':
+        specifier: workspace:*
+        version: link:../testkit
 
   packages/instruments: {}
+
+  packages/testkit:
+    dependencies:
+      '@astro-night-studio/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@astro-night-studio/imaging':
+        specifier: workspace:*
+        version: link:../imaging
+      '@astro-night-studio/importer':
+        specifier: workspace:*
+        version: link:../importer
+      '@astro-night-studio/instruments':
+        specifier: workspace:*
+        version: link:../instruments
 
   packages/ui:
     dependencies:

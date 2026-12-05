@@ -1,0 +1,23 @@
+SIMPLE  =                    T / file does conform to FITS standard             
+BITPIX  =                   16 / number of bits per data pixel                  
+NAXIS   =                    2 / number of data axes                            
+NAXIS1  =                 3856 / length of data axis 1                          
+NAXIS2  =                 2180 / length of data axis 2                          
+EXTEND  =                    T / FITS dataset may contain extensions            
+BZERO   =                32768                                                  
+BSCALE  =                    1                                                  
+DATE-OBS= '2026-08-09T22:44:05' / Capture time                                  
+EXPOSURE=                  10. / [s] Total Exposure Time                        
+TEMP    =                 22.9 / [C] Temperature                                
+FOCAL   =                  250 / [mm] Focal length                              
+INSTRUME= 'vespera2-000000000000' / VESPERA 2 by Vaonis                         
+BAYERPAT= 'GBRG    '           / Bayer pattern                                  
+GAIN    =                  150 / [0.1dB] Sensor gain                            
+HCG     =                    T / gain HCG mode                                  
+OFFSET  =                  240 / Camera brightness parameter                    
+PIXSZ   =                  2.9 / [um] Pixel size                                
+WB_B    =                   68 / White balance (blue)                           
+WB_R    =                   62 / White balance (red)                            
+OBJECT  = 'M31     '           / Object common name                             
+COMMENT VESPERA 2 by Vaonis                                                     
+END                                                                             

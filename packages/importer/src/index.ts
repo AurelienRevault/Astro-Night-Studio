@@ -6,6 +6,7 @@ export * from "./night";
 export * from "./plan";
 export * from "./analyze";
 export { getMeasurer } from "./measure";
+export { measureFramesFallback } from "./measureFallback";
 export * from "./settings";
 export * from "./store";
 export * from "./consistency";

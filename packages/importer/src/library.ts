@@ -7,7 +7,7 @@ import { copyFile, mkdir, readdir, readFile, rename, rm, rmdir, stat, statfs, ut
 import { basename, dirname, join, resolve, sep } from "node:path";
 import type { NightSummary, Verdict } from "@astro-night-studio/core";
 import { analyzeInventory, DIAGNOSTIC_VERSION, type AnalyzeOptions, type NightAnalysis } from "./analyze";
-import { collectFrames, identifyNight, inventoryFromFiles, inventoryNight, isDirectory, listLibraryNights, readNightHeaders } from "./night";
+import { collectDropped, identifyNight, inventoryFromFiles, inventoryNight, isDirectory, listLibraryNights, readNightHeaders } from "./night";
 import { moveLegacyOwnFiles, nightAppDir, ownFileToRead, ownFileToWrite } from "./nightFolder";
 import { nightDateOf, safeFolderName } from "./plan";
 import { configDir, loadSettings, NIGHT_SETTINGS_FILE, saveNightSettings, type Settings } from "./settings";
@@ -366,6 +366,8 @@ export interface FramesInspection {
   totalExposureS: number;
   /** Frames with no capture date or an unreadable header. */
   unreadable: string[];
+  /** Files that are not frames (macOS "._" files, .DS_Store, previews), left aside. */
+  ignoredFiles: number;
   /** Nights of the library that already hold some of these frames. */
   overlaps: { id: string; count: number }[];
   /**
@@ -377,7 +379,7 @@ export interface FramesInspection {
 
 /** Reads the headers of the dropped files and folders (fast: a few kilobytes per frame). */
 export async function inspectFrames(paths: string[], lib: Library, timeZone: string): Promise<FramesInspection> {
-  const all = await collectFrames(paths);
+  const { frames: all, ignoredFiles } = await collectDropped(paths);
   const inv = inventoryFromFiles(all, "");
   const unreadable: string[] = [];
   let infos: Awaited<ReturnType<typeof readNightHeaders>> = [];
@@ -424,6 +426,7 @@ export async function inspectFrames(paths: string[], lib: Library, timeZone: str
     date: infos[0] ? nightDateOf(infos[0].timeUtc, timeZone) : null,
     totalExposureS: infos.reduce((s, f) => s + f.exposureS, 0),
     unreadable,
+    ignoredFiles,
     overlaps,
     sameHours,
   };

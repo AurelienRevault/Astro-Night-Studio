@@ -6,9 +6,7 @@ import { basename, join } from "node:path";
 import { resolveObject } from "@astro-night-studio/catalog";
 import { detectInstrument } from "@astro-night-studio/instruments";
 import { parseFitsDate, readFitsHeader } from "./fitsHeader";
-import { isDirectory } from "./night";
-
-const FITS_FILE = /\.(fits?|fts)$/i;
+import { isDirectory, isFrameFile } from "./night";
 
 export interface ImportStep {
   /** Folder of frames to import. */
@@ -56,7 +54,7 @@ async function existingSessions(dir: string): Promise<number> {
 export async function planImport(sources: string[], nightsRoot: string, timeZone: string): Promise<ImportStep[]> {
   const found: Omit<ImportStep, "destination" | "sessionName">[] = [];
   for (const source of sources) {
-    const files = (await readdir(source)).filter((f) => FITS_FILE.test(f)).sort();
+    const files = (await readdir(source)).filter(isFrameFile).sort();
     if (files.length === 0) continue;
     const first = await readFitsHeader(join(source, files[0]!));
     const last = await readFitsHeader(join(source, files[files.length - 1]!));

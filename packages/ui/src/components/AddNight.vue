@@ -80,6 +80,7 @@ function short(path: string): string {
 
         <p v-if="!ins.instrumentId" class="warn">{{ t().add.unknownInstrument }}</p>
         <p v-if="ins.unreadable.length" class="warn">{{ t().add.unreadable(ins.unreadable.length) }}</p>
+        <p v-if="ins.ignoredFiles" class="faint note">{{ t().add.ignored(ins.ignoredFiles) }}</p>
         <p v-if="overlapCount" class="warn">{{ t().add.overlap(overlapCount) }}</p>
         <p v-for="n in ins.sameHours" :key="n.id" class="warn">{{ t().add.sameHours(nightDate(n.date, lang)) }}</p>
         <p v-if="p.error" class="verdict-poor">{{ p.error === "library-folder-missing" ? t().add.noLibrary : p.error }}</p>

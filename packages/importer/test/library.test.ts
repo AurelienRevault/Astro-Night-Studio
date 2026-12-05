@@ -5,41 +5,13 @@ import { cp, mkdir, mkdtemp, readdir, rename, rm, rmdir, writeFile } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
+import { fitsFrame, type SyntheticStar } from "@astro-night-studio/testkit";
 import { addReferencedNight, analyzeEntry, inspectFrames, loadLibrary, copyFramesIntoLibrary, deleteNightFiles, ignoreNight, unignoreNight, relocateAppFolderNights, saveLibrary, syncLibraryFolder, syncOrganizedNights, type Settings } from "../src/index";
 
-/** A small Vespera-like raw frame: 16-bit, GBRG, background, noise and a few round stars. */
+/** A small Vespera-like raw frame: 16-bit, GBRG, background, noise and 12 round stars. */
+const STARS: SyntheticStar[] = Array.from({ length: 12 }, (_, k) => ({ x: 20 + (k % 4) * 60, y: 20 + Math.floor(k / 4) * 50, flux: 38_000, fwhmPx: 4.7 }));
 function fakeFrame(timeIso: string, seed: number): Buffer {
-  const w = 240, h = 160;
-  const cards = [
-    "SIMPLE  =                    T",
-    "BITPIX  =                   16",
-    "NAXIS   =                    2",
-    `NAXIS1  = ${String(w).padStart(20)}`,
-    `NAXIS2  = ${String(h).padStart(20)}`,
-    "BZERO   =                32768",
-    "BSCALE  =                    1",
-    `DATE-OBS= '${timeIso}'`,
-    "EXPOSURE=                  10.",
-    "INSTRUME= 'vespera2-test'",
-    "BAYERPAT= 'GBRG    '",
-    "OBJECT  = 'M31     '",
-    "TEMP    =                 18.0",
-    "END",
-  ];
-  const head = Buffer.from(cards.map((c) => c.padEnd(80)).join("").padEnd(2880));
-  const data = Buffer.alloc(Math.ceil((w * h * 2) / 2880) * 2880);
-  let r = seed * 9301 + 49297;
-  const rand = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      let v = 300 + (rand() + rand() + rand() - 1.5) * 14;
-      for (let k = 0; k < 12; k++) {
-        const cx = 20 + (k % 4) * 60, cy = 20 + Math.floor(k / 4) * 50;
-        v += 1500 * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / 8);
-      }
-      data.writeInt16BE(Math.round(v) - 32768, (y * w + x) * 2);
-    }
-  return Buffer.concat([head, data]);
+  return fitsFrame({ width: 240, height: 160, skyAdu: 300, noiseAdu: 7, stars: STARS, timeUtc: new Date(`${timeIso}Z`), seed });
 }
 
 let root: string;

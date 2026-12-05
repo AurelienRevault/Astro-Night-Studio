@@ -14,5 +14,8 @@
     "@astro-night-studio/imaging": "workspace:*",
     "@astro-night-studio/instruments": "workspace:*",
     "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@astro-night-studio/testkit": "workspace:*"
   }
 }

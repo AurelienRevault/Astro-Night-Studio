@@ -5,6 +5,9 @@ accident. Add new ones with `/spec-change`.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-05 | Synthetic frames hold raw ADU as the Vespera writes them: dark sky 224 under an OFFSET of 240 (header only), same level on the four Bayer channels; scenarios use fixed UTC dates and the fallback site (moonrise on 2026-08-06, moonless night on 2026-08-12). | Measuring a synthetic frame must give the same numbers as a real one, and the scenarios must not depend on the machine's time zone. |
+| 2026-12-05 | Recorded fixtures from real nights are kept as text, named after their night, with instrument serial numbers replaced by zeros. | The repository is public; a serial identifies Aurélien's telescope. |
+| 2026-12-05 | A frame is a `.fit`/`.fits`/`.fts` file whose name does not start with `._`; other files are counted apart, never read, never block an import. | macOS leaves a `._` file with the same extension next to every frame (591 on M31), which stopped the analysis and the Siril script. |
 | 2026-12-05 | Specifications live in `docs/` as themes → epics → features → use cases; status only in `docs/STATUS.md`; tests named after use case IDs. | Short development sessions need to know at once what is done and what is next. |
 | 2026-12-05 | End-to-end tests drive the real Electron app with Playwright; real nights are an opt-in acceptance suite, synthetic FITS fixtures are the default. | The real nights weigh hundreds of GB and stay on Aurélien's PC; CI must run without them. |
 | 2026-11-30 | Every night has its folder in the library (`Object/YYYY-MM-DD`); dropped frames stay where they are (`frames.json` lists them) unless the user asks to copy them; the app's files go in `astro-night-studio/`. | Never move or duplicate hundreds of GB without asking; keep the app's files apart from the user's. |

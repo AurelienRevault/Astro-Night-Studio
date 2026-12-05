@@ -1,0 +1,19 @@
+{
+  "name": "@astro-night-studio/testkit",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "description": "Synthetic frames and nights for the tests (F15.1).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@astro-night-studio/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@astro-night-studio/imaging": "workspace:*",
+    "@astro-night-studio/importer": "workspace:*",
+    "@astro-night-studio/instruments": "workspace:*"
+  }
+}

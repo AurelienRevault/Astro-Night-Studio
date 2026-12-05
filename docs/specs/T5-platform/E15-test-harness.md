@@ -17,16 +17,16 @@ conventions: [testing/strategy.md](../../testing/strategy.md).
 - **Tests**: unit (testkit round trip with `imaging` and the fallback)
 
 ### UC15.1.2 Synthetic nights
-- **Given** a scenario (dark night; rising Moon; clouds from 23:40 to 0:35; three sessions; TIFF only; macOS `._` files)
+- **Given** a scenario (dark night; rising Moon; clouds from 23:40 to 0:35 UTC; three sessions; TIFF only; macOS `._` files)
 - **When** the generator runs
-- **Then** it writes a small night (tens of small frames) reproducing the scenario, in a temporary folder
-- **Tests**: unit (the diagnostic finds the scenario's events)
+- **Then** it writes a small night (tens of 256 × 144 frames, one every 3 min) reproducing the scenario, in a temporary folder, with its site in the header and the expected events (sessions, clouds, moonrise) returned to the test
+- **Tests**: unit (the diagnostic finds the scenario's events; the macOS scenario is analyzed by the UC01.1.4 test)
 
 ### UC15.1.3 Recorded external outputs
 - **Given** real Siril logs, `.seq` files, `get -a` outputs and FITS headers
 - **When** tests need them
-- **Then** they are stored as small text fixtures under `packages/testkit/fixtures/`, never full images
-- **Tests**: —
+- **Then** they are stored as small text fixtures under `packages/testkit/fixtures/`, named after their night, never full images, with instrument serial numbers replaced by zeros
+- **Tests**: unit (the fixtures are read by the parsers)
 
 ---
 
