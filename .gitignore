@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tsbuildinfo
+target/
+*.node
+.env
+.DS_Store
+Thumbs.db
+# local test data (never committed)
+testdata/
+# end-to-end test outputs
+e2e/screenshots/
+test-results/
+playwright-report/

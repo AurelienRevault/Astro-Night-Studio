@@ -1,0 +1,27 @@
+{
+  "name": "@astro-night-studio/imaging",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "description": "Native Rust module: measurements on FITS frames.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "napi": {
+    "name": "imaging",
+    "triples": {
+      "defaults": false,
+      "additional": [
+        "x86_64-pc-windows-msvc",
+        "x86_64-unknown-linux-gnu"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "napi build --platform --release",
+    "build:debug": "napi build --platform",
+    "test:rust": "cargo test --lib"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^2.18.4"
+  }
+}

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.fits binary
+*.fit binary
+*.node binary

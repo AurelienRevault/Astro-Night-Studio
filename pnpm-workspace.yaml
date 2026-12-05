@@ -1,0 +1,12 @@
+packages:
+  - "packages/*"
+
+onlyBuiltDependencies:
+  - "@napi-rs/cli"
+  - electron
+  - esbuild
+
+# sharp ships ready-made binaries (@img/sharp-*): its install script, which only builds
+# from source when none fits the machine, is not needed
+ignoredBuiltDependencies:
+  - sharp

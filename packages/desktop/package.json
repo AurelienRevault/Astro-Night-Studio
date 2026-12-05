@@ -1,0 +1,28 @@
+{
+  "name": "@astro-night-studio/desktop",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "description": "Astro Night Studio desktop app: Electron main process and system access.",
+  "main": "dist/main.mjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "electron .",
+    "dev": "node build.mjs && cross-env ASTRO_UI_URL=http://localhost:5173 electron ."
+  },
+  "dependencies": {
+    "@astro-night-studio/catalog": "workspace:*",
+    "@astro-night-studio/core": "workspace:*",
+    "@astro-night-studio/i18n": "workspace:*",
+    "@astro-night-studio/imaging": "workspace:*",
+    "@astro-night-studio/importer": "workspace:*",
+    "@astro-night-studio/instruments": "workspace:*",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "electron": "^45.5.0",
+    "esbuild": "^0.28.2"
+  }
+}

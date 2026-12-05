@@ -1,0 +1,29 @@
+{
+  "name": "astro-night-studio",
+  "private": true,
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "description": "Astro Night Studio: manage and process astrophotography nights from smart telescopes (drives Siril).",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:imaging": "pnpm --filter @astro-night-studio/imaging build",
+    "typecheck": "tsc -p tsconfig.json && pnpm --filter @astro-night-studio/ui typecheck",
+    "test": "vitest run",
+    "astro": "tsx packages/importer/src/cli.ts",
+    "spec:coverage": "node scripts/spec-coverage.mjs",
+    "app": "pnpm --filter @astro-night-studio/ui build && pnpm --filter @astro-night-studio/desktop build && pnpm --filter @astro-night-studio/desktop start",
+    "app:dev": "pnpm --filter @astro-night-studio/desktop build && concurrently -k \"pnpm --filter @astro-night-studio/ui dev\" \"wait-on tcp:5173 && pnpm --filter @astro-night-studio/desktop exec cross-env ASTRO_UI_URL=http://localhost:5173 electron .\"",
+    "license:headers": "node scripts/add-license-headers.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0",
+    "concurrently": "^9.1.0",
+    "wait-on": "^8.0.1"
+  }
+}

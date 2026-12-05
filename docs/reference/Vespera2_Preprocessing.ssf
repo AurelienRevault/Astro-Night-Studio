@@ -1,0 +1,46 @@
+############################################################
+# Vespera2_Preprocessing.ssf
+# Preprocessing of Vaonis Vespera 2 raw FITS frames (Siril 1.4)
+# Manual reference used before the app; engine-siril generates
+# its own scripts from the same commands (see docs/specs/T2-quality/E08).
+#
+# Before running:
+#   - Siril's working directory (Home icon) is the folder that
+#     CONTAINS "lights", not "lights" itself;
+#   - "lights" only holds the raw FITS frames of one object.
+#
+# Result: resultat_empile.fit, next to "lights".
+# The "process" folder (intermediate files) can be deleted
+# once the result has been checked.
+############################################################
+
+requires 1.4.0
+setext fit
+
+# 1. Build the sequence from the raw FITS frames
+cd lights
+link light -out=../process
+cd ../process
+
+# 2. Debayer the frames (no darks, no flats)
+calibrate light -debayer
+
+# 3. Two-pass registration (reference chosen automatically)
+register pp_light -2pass
+
+# 4. Apply the registration, rejecting failed frames:
+#    oval stars (roundness) and blurred stars (weighted FWHM).
+#    Framing = the reference frame (default option).
+#    Never use -framing=min: with field rotation and Vespera
+#    re-centering, the common area becomes tiny.
+#    The irregular edges are cropped afterwards.
+seqapplyreg pp_light -filter-round=2.5k -filter-wfwhm=3k
+
+# 5. Stack: average with Winsorized 3/3 rejection,
+#    normalization, RGB background equalization, weighting
+#    by sharpness, 32-bit output
+#    (the app weights by noise instead, see the decisions log)
+stack r_pp_light rej w 3 3 -norm=addscale -output_norm -rgb_equal -weight=wfwhm -32b -out=../resultat_empile
+
+cd ..
+load resultat_empile

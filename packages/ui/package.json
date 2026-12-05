@@ -1,0 +1,26 @@
+{
+  "name": "@astro-night-studio/ui",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "description": "Astro Night Studio interface (Vue 3). Runs in the desktop app window.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@astro-night-studio/i18n": "workspace:*",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
+    "vue": "^3.5.46",
+    "@astro-night-studio/catalog": "workspace:*"
+  },
+  "devDependencies": {
+    "@astro-night-studio/desktop": "workspace:*",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "vite": "^8.4.0",
+    "vue-tsc": "^3.3.14",
+    "@astro-night-studio/core": "workspace:*"
+  }
+}

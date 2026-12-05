@@ -1,0 +1,18 @@
+{
+  "name": "@astro-night-studio/importer",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@astro-night-studio/catalog": "workspace:*",
+    "@astro-night-studio/core": "workspace:*",
+    "@astro-night-studio/i18n": "workspace:*",
+    "@astro-night-studio/imaging": "workspace:*",
+    "@astro-night-studio/instruments": "workspace:*",
+    "sharp": "^0.34.5"
+  }
+}

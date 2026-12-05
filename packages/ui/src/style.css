@@ -1,0 +1,73 @@
+/*
+ * Astro Night Studio — a dark interface made for use at night.
+ * Night blues rather than black; a pale star gold for ratings only; three verdict colours
+ * (validated for colour-vision deficiencies on the panel surface) always shown with words.
+ */
+:root {
+  --sky-0: #0e1330;      /* window */
+  --sky-1: #161c3d;      /* panels, chart surface */
+  --sky-2: #1f2750;      /* hover, raised */
+  --line: #2b3466;
+  --ink: #e6e9f5;
+  --ink-2: #a5abcb;
+  --ink-3: #7880a6;
+  --star: #f0cf7a;
+  --good: #3aab94;
+  --fair: #bb9228;
+  --poor: #e0628f;
+  --focus: #8fb4ff;
+
+  --font: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.125rem;
+  --step-2: 1.5rem;
+  --step-3: 2.25rem;
+  --radius: 6px;
+
+  color-scheme: dark;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--sky-0);
+}
+
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body { font-size: var(--step-0); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.2; }
+p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  padding: 0.45em 0.95em; border-radius: var(--radius);
+  border: 1px solid var(--line); background: var(--sky-1); cursor: pointer;
+}
+.btn:hover { background: var(--sky-2); }
+.btn.primary { background: var(--ink); color: var(--sky-0); border-color: var(--ink); font-weight: 600; }
+.btn.primary:hover { background: #ffffff; }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
+.btn.quiet:hover { color: var(--ink); background: var(--sky-2); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+.field { display: grid; gap: 0.3rem; }
+.field label { color: var(--ink-2); font-size: var(--step--1); }
+.input {
+  padding: 0.45em 0.7em; border-radius: var(--radius);
+  border: 1px solid var(--line); background: var(--sky-0);
+}
+
+.verdict-good { color: var(--good); }
+.verdict-fair { color: var(--fair); }
+.verdict-poor { color: var(--poor); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
